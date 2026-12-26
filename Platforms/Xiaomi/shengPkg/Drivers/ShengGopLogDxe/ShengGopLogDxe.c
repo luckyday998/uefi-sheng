@@ -19,6 +19,9 @@
 #include <Protocol/GraphicsOutput.h>
 #include <Uefi.h>
 
+#ifndef MDEPKG_NDEBUG
+// Release firmware must not emit early-diagnostic markers or overwrite the
+// early log cursor: the graphical boot menu owns the complete frame.
 STATIC VOID  *mRegistration;
 
 STATIC
@@ -149,6 +152,7 @@ GopNotify (
 {
   PublishGop ();
 }
+#endif
 
 EFI_STATUS
 EFIAPI
@@ -157,6 +161,7 @@ ShengGopLogDxeEntry (
   IN EFI_SYSTEM_TABLE  *SystemTable
   )
 {
+#ifndef MDEPKG_NDEBUG
   EFI_EVENT  Event;
 
   Event = EfiCreateProtocolNotifyEvent (
@@ -172,5 +177,6 @@ ShengGopLogDxeEntry (
 
   // The protocol may already exist.
   PublishGop ();
+#endif
   return EFI_SUCCESS;
 }
